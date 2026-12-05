@@ -20,11 +20,12 @@ namespace oomtm450PuckMod_BetterGoalTriggers {
         private const float BASE_GAME_GOAL_TRIGGER_Y_SCALE = 1.08f;
         private const float BASE_GAME_GOAL_TRIGGER_Z_SCALE = 0.96f;
 
-        private const float BASE_GAME_GOAL_TRIGGER_X_POSITION = 0;
-        private const float BASE_GAME_GOAL_TRIGGER_Y_POSITION = 0;
-        private const float BASE_GAME_GOAL_TRIGGER_Z_POSITION = 0;
-
         private const float OFFSET_Z_FOR_EACH_M05_PUCK_SCALE = -0.0225f;
+
+        /// <summary>
+        /// Const string, name of the goal trigger that is added on the ground of the goals.
+        /// </summary>
+        private const string GROUND_GOAL_TRIGGER_NAME = "Goal Trigger Ground";
         #endregion
 
         #region Fields/Properties
@@ -35,11 +36,10 @@ namespace oomtm450PuckMod_BetterGoalTriggers {
 
         internal static Configs.ServerConfig ServerConfig = new Configs.ServerConfig();
 
-        private static bool _triggersHaveBeenBettered = false;
-
-        private static Vector3 _originalGoalTriggerScale = new Vector3(BASE_GAME_GOAL_TRIGGER_X_SCALE, BASE_GAME_GOAL_TRIGGER_Y_SCALE, BASE_GAME_GOAL_TRIGGER_Z_SCALE);
-
-        private static Vector3 _originalGoalTriggerPosition = new Vector3(BASE_GAME_GOAL_TRIGGER_X_POSITION, BASE_GAME_GOAL_TRIGGER_Y_POSITION, BASE_GAME_GOAL_TRIGGER_Z_POSITION);
+        /// <summary>
+        /// EventListener, listener used to subscribe to the game's events.
+        /// </summary>
+        private static readonly EventListener _eventListener = new EventListener();
 
         private static Vector3 _scale = new Vector3(1.0319f, 1f, 1.0319f);
 
@@ -53,18 +53,37 @@ namespace oomtm450PuckMod_BetterGoalTriggers {
 
         private static DateTime _lastTime_Server_OnPuckEnterGoal_WasCalled = DateTime.MinValue;
 
-        private static readonly List<GameObject> _groundGoalTriggers = new List<GameObject>();
+        /// <summary>
+        /// List of BetteredGoal, goals that currently have their triggers bettered.
+        /// </summary>
+        private static readonly List<BetteredGoal> _betteredGoals = new List<BetteredGoal>();
         #endregion
 
         /// <summary>
-        /// Class that patches the Server_OnPuckEnterGoal event from Goal.
+        /// Class containing what has been changed on a goal, to be able to revert it.
         /// </summary>
-        [HarmonyPatch(typeof(Goal), nameof(Goal.Server_OnPuckEnterGoal))]
-        public class Goal_Server_OnPuckEnterGoal_Patch {
+        private class BetteredGoal {
+            internal Goal Goal;
+
+            internal Transform GoalTrigger;
+
+            internal Vector3 OriginalGoalTriggerScale;
+
+            internal Vector3 OriginalGoalTriggerPosition;
+
+            internal GameObject GroundGoalTrigger;
+        }
+
+        /// <summary>
+        /// Class that patches the Server_ReportPuckEntered event from Goal.
+        /// </summary>
+        [HarmonyPatch(typeof(Goal), nameof(Goal.Server_ReportPuckEntered))]
+        public class Goal_Server_ReportPuckEntered_Patch {
             [HarmonyPrefix]
             public static bool Prefix(Puck puck) {
-                if (GameManager.Instance.Phase != GamePhase.Play) {
-                    if (GameManager.Instance.Phase == GamePhase.RedScore || GameManager.Instance.Phase == GamePhase.BlueScore)
+                GamePhase phase = GlobalStateManager.GameState.Phase;
+                if (phase != GamePhase.Play) {
+                    if (phase == GamePhase.RedScore || phase == GamePhase.BlueScore)
                         return false;
 
                     return true;
@@ -79,7 +98,7 @@ namespace oomtm450PuckMod_BetterGoalTriggers {
                     _lastTime_Server_OnPuckEnterGoal_WasCalled = now;
                 }
                 catch (Exception ex) {
-                    Logging.LogError($"Error in {nameof(Goal_Server_OnPuckEnterGoal_Patch)} Prefix().\n{ex}", ServerConfig);
+                    Logging.LogError($"Error in {nameof(Goal_Server_ReportPuckEntered_Patch)} Prefix().\n{ex}", ServerConfig);
                 }
 
                 return true;
@@ -90,63 +109,133 @@ namespace oomtm450PuckMod_BetterGoalTriggers {
         /// Method called when a client has connected (joined a server) on the server-side.
         /// Used to set server-sided stuff after the game has loaded.
         /// </summary>
-        /// <param name="message">Dictionary of string and object, content of the event.</param>
-        public static void Event_Everyone_OnClientConnected(Dictionary<string, object> message) {
+        /// <param name="message">ClientConnectedToServer, content of the event.</param>
+        public static void Event_Server_OnClientConnectedToServer(ClientConnectedToServer message) {
             try {
                 BetterGoalTriggersFunc();
             }
             catch (Exception ex) {
-                Logging.LogError($"Error in {nameof(Event_Everyone_OnClientConnected)}.\n{ex}", ServerConfig);
+                Logging.LogError($"Error in {nameof(Event_Server_OnClientConnectedToServer)}.\n{ex}", ServerConfig);
+            }
+        }
+
+        /// <summary>
+        /// Method called when the local client has connected (joined a server) on the client-side.
+        /// </summary>
+        /// <param name="message">ClientConnected, content of the event.</param>
+        public static void Event_Client_OnClientConnected(ClientConnected message) {
+            try {
+                BetterGoalTriggersFunc();
+            }
+            catch (Exception ex) {
+                Logging.LogError($"Error in {nameof(Event_Client_OnClientConnected)}.\n{ex}", ServerConfig);
+            }
+        }
+
+        /// <summary>
+        /// Method called when a level has spawned.
+        /// Used to better the goal triggers of a level that was loaded after the clients have connected.
+        /// </summary>
+        /// <param name="message">LevelSpawned, content of the event.</param>
+        public static void Event_Everyone_OnLevelSpawned(LevelSpawned message) {
+            try {
+                BetterGoalTriggersFunc();
+            }
+            catch (Exception ex) {
+                Logging.LogError($"Error in {nameof(Event_Everyone_OnLevelSpawned)}.\n{ex}", ServerConfig);
+            }
+        }
+
+        /// <summary>
+        /// Method called when a puck has spawned.
+        /// Used to adjust the ground goal triggers to the scale of the puck.
+        /// </summary>
+        /// <param name="message">PuckSpawned, content of the event.</param>
+        public static void Event_Everyone_OnPuckSpawned(PuckSpawned message) {
+            try {
+                if (message.Puck == null || message.Puck.IsReplay)
+                    return;
+
+                UpdateGroundGoalTriggersPosition();
+            }
+            catch (Exception ex) {
+                Logging.LogError($"Error in {nameof(Event_Everyone_OnPuckSpawned)}.\n{ex}", ServerConfig);
+            }
+        }
+
+        /// <summary>
+        /// Method that reverts and reapplies the better goal triggers.
+        /// Replaces the old Event_CompetitiveAdjustments_OnArenaSync event, since the game's events are now typed.
+        /// To be called by other mods (directly or with reflection) after they have changed the goals or their triggers.
+        /// </summary>
+        public static void RefreshGoalTriggers() {
+            try {
+                RevertBetterGoalTriggers();
+                BetterGoalTriggersFunc();
+            }
+            catch (Exception ex) {
+                Logging.LogError($"Error in {nameof(RefreshGoalTriggers)}.\n{ex}", ServerConfig);
             }
         }
 
         private static void BetterGoalTriggersFunc() {
-            if (_triggersHaveBeenBettered)
-                return;
+            // Forget the goals that were destroyed with their level.
+            _betteredGoals.RemoveAll(x => x.Goal == null || x.GoalTrigger == null);
 
-            Logging.Log("Applying better goal triggers.", ServerConfig);
-
-            GameObject levelObj = GameObject.Find("Level Default");
-            for (int i = 0; i < levelObj.transform.childCount; i++) {
-                Transform levelManagerChild = levelObj.transform.GetChild(i);
-                if (levelManagerChild.gameObject.name != "Goal Blue" && levelManagerChild.gameObject.name != "Goal Red")
+            foreach (Goal goal in UnityEngine.Object.FindObjectsByType<Goal>()) {
+                if (_betteredGoals.Exists(x => x.Goal == goal))
                     continue;
 
-                BetterGoalTriggerFunc(levelManagerChild.gameObject);
+                BetterGoalTriggerFunc(goal);
             }
 
-            _triggersHaveBeenBettered = true;
+            UpdateGroundGoalTriggersPosition();
         }
 
-        private static void BetterGoalTriggerFunc(GameObject goal) {
+        private static void BetterGoalTriggerFunc(Goal goal) {
             try {
-                Puck puck = PuckManager.Instance.GetPuck();
-                if (puck == null || !puck)
-                    _offsetGroundTriggerPuckScale = Vector3.zero;
-                else
-                    _offsetGroundTriggerPuckScale = new Vector3(0, 0, ((1 - ((puck.transform.localScale.x + puck.transform.localScale.z) / 2f)) * 20f) * OFFSET_Z_FOR_EACH_M05_PUCK_SCALE);
+                // A ground goal trigger that is being destroyed (reverted in the same frame) must not be used as the goal trigger.
+                Transform goalTrigger = null;
+                foreach (GoalTrigger goalTriggerComponent in goal.GetComponentsInChildren<GoalTrigger>()) {
+                    if (goalTriggerComponent.gameObject.name != GROUND_GOAL_TRIGGER_NAME) {
+                        goalTrigger = goalTriggerComponent.transform;
+                        break;
+                    }
+                }
 
-                Transform goalTrigger = goal.transform.Find("Goal Trigger");
+                if (goalTrigger == null) {
+                    Logging.LogError($"No goal trigger found for the {goal.Team} goal.", ServerConfig);
+                    return;
+                }
+
+                Logging.Log($"Applying better goal triggers to the {goal.Team} goal.", ServerConfig);
+
+                // Keep track of the goal before changing it, so that it is never bettered twice and can always be reverted.
+                Vector3 originalGoalTriggerScale = goalTrigger.localScale;
+                BetteredGoal betteredGoal = new BetteredGoal {
+                    Goal = goal,
+                    GoalTrigger = goalTrigger,
+                    OriginalGoalTriggerScale = originalGoalTriggerScale,
+                    OriginalGoalTriggerPosition = goalTrigger.localPosition,
+                };
+                _betteredGoals.Add(betteredGoal);
 
                 // Resize current goal trigger.
-                _originalGoalTriggerScale = goalTrigger.localScale;
                 goalTrigger.localScale = new Vector3(goalTrigger.localScale.x * _scale.x, goalTrigger.localScale.y * _scale.y, goalTrigger.localScale.z * _scale.z);
-                _originalGoalTriggerPosition = goalTrigger.localPosition;
                 goalTrigger.localPosition = new Vector3(goalTrigger.localPosition.x + _offset.x, goalTrigger.localPosition.y + _offset.y, goalTrigger.localPosition.z + _offset.z);
 
                 // Add a new goal trigger on the ground.
                 GameObject groundGoalTrigger = UnityEngine.Object.Instantiate(goalTrigger.gameObject);
-                groundGoalTrigger.name = "Goal Trigger Ground";
+                betteredGoal.GroundGoalTrigger = groundGoalTrigger;
+                groundGoalTrigger.name = GROUND_GOAL_TRIGGER_NAME;
                 groundGoalTrigger.transform.SetParent(goalTrigger.parent);
                 groundGoalTrigger.transform.position = new Vector3(goalTrigger.transform.position.x, goalTrigger.transform.position.y + 1.45f, goalTrigger.transform.position.z);
-                if (goal.name == "Goal Red")
+                if (goal.Team == PlayerTeam.Red)
                     groundGoalTrigger.transform.rotation = Quaternion.Euler(90, 180, 0);
                 else
                     groundGoalTrigger.transform.rotation = Quaternion.Euler(90, 0, 0);
-                groundGoalTrigger.transform.localScale = new Vector3((((_originalGoalTriggerScale.x - BASE_GAME_GOAL_TRIGGER_X_SCALE) * 0.873f) + 0.873f) * _scaleGroundTrigger.x, (((_originalGoalTriggerScale.y - BASE_GAME_GOAL_TRIGGER_Y_SCALE) * 0.712f) + 0.712f) * _scaleGroundTrigger.y, (((_originalGoalTriggerScale.z - BASE_GAME_GOAL_TRIGGER_Z_SCALE) * 1f) + 1f) * _scaleGroundTrigger.z);
+                groundGoalTrigger.transform.localScale = new Vector3((((originalGoalTriggerScale.x - BASE_GAME_GOAL_TRIGGER_X_SCALE) * 0.873f) + 0.873f) * _scaleGroundTrigger.x, (((originalGoalTriggerScale.y - BASE_GAME_GOAL_TRIGGER_Y_SCALE) * 0.712f) + 0.712f) * _scaleGroundTrigger.y, (((originalGoalTriggerScale.z - BASE_GAME_GOAL_TRIGGER_Z_SCALE) * 1f) + 1f) * _scaleGroundTrigger.z);
                 groundGoalTrigger.transform.localPosition = new Vector3(_offsetGroundTrigger.x + _offsetGroundTriggerPuckScale.x, _offsetGroundTrigger.y + _offsetGroundTriggerPuckScale.y, _offsetGroundTrigger.z + _offsetGroundTriggerPuckScale.z);
-
-                _groundGoalTriggers.Add(groundGoalTrigger);
 
                 /*// Add visual for ground trigger.
                 MeshFilter meshFilter = null;
@@ -241,43 +330,46 @@ namespace oomtm450PuckMod_BetterGoalTriggers {
             }
         }
 
+        /// <summary>
+        /// Method that adjusts the position of the ground goal triggers to the scale of the current puck.
+        /// </summary>
+        private static void UpdateGroundGoalTriggersPosition() {
+            Puck puck = PuckRegistry.GetPuck();
+            if (puck == null || !puck)
+                _offsetGroundTriggerPuckScale = Vector3.zero;
+            else
+                _offsetGroundTriggerPuckScale = new Vector3(0, 0, ((1 - ((puck.transform.localScale.x + puck.transform.localScale.z) / 2f)) * 20f) * OFFSET_Z_FOR_EACH_M05_PUCK_SCALE);
+
+            Vector3 groundGoalTriggerPosition = new Vector3(_offsetGroundTrigger.x + _offsetGroundTriggerPuckScale.x, _offsetGroundTrigger.y + _offsetGroundTriggerPuckScale.y, _offsetGroundTrigger.z + _offsetGroundTriggerPuckScale.z);
+
+            foreach (BetteredGoal betteredGoal in _betteredGoals) {
+                if (betteredGoal.GroundGoalTrigger != null && betteredGoal.GroundGoalTrigger.transform.localPosition != groundGoalTriggerPosition)
+                    betteredGoal.GroundGoalTrigger.transform.localPosition = groundGoalTriggerPosition;
+            }
+        }
+
         private static void RevertBetterGoalTriggers() {
             try {
-                if (!_triggersHaveBeenBettered)
+                if (_betteredGoals.Count == 0)
                     return;
 
                 Logging.Log("Reverting better goal triggers.", ServerConfig);
 
-                GameObject levelObj = GameObject.Find("Level Default");
-                for (int i = 0; i < levelObj.transform.childCount; i++) {
-                    Transform levelManagerChild = levelObj.transform.GetChild(i);
-                    if (levelManagerChild.gameObject.name != "Goal Blue" && levelManagerChild.gameObject.name != "Goal Red")
-                        continue;
+                foreach (BetteredGoal betteredGoal in _betteredGoals) {
+                    // The goal may have been destroyed with its level.
+                    if (betteredGoal.GoalTrigger != null) {
+                        betteredGoal.GoalTrigger.localScale = betteredGoal.OriginalGoalTriggerScale;
+                        betteredGoal.GoalTrigger.localPosition = betteredGoal.OriginalGoalTriggerPosition;
+                    }
 
-                    Transform goalTrigger = levelManagerChild.Find("Goal Trigger");
-                    goalTrigger.localScale = _originalGoalTriggerScale;
-                    goalTrigger.localPosition = _originalGoalTriggerPosition;
+                    if (betteredGoal.GroundGoalTrigger != null)
+                        GameObject.Destroy(betteredGoal.GroundGoalTrigger);
                 }
 
-                foreach (GameObject groundGoalTrigger in _groundGoalTriggers)
-                    GameObject.Destroy(groundGoalTrigger);
-
-                _groundGoalTriggers.Clear();
-
-                _triggersHaveBeenBettered = false;
+                _betteredGoals.Clear();
             }
             catch (Exception ex) {
                 Logging.LogError($"Error in {nameof(RevertBetterGoalTriggers)}.\n{ex}", ServerConfig);
-            }
-        }
-
-        private static void Event_CompetitiveAdjustments_OnArenaSync(Dictionary<string, object> message) {
-            try {
-                RevertBetterGoalTriggers();
-                BetterGoalTriggersFunc();
-            }
-            catch (Exception ex) {
-                Logging.LogError($"Error in {nameof(Event_CompetitiveAdjustments_OnArenaSync)}.\n{ex}", ServerConfig);
             }
         }
 
@@ -371,8 +463,18 @@ namespace oomtm450PuckMod_BetterGoalTriggers {
 
                 Logging.Log("Subscribing to events.", ServerConfig, true);
 
-                EventManager.AddEventListener(nameof(Event_Everyone_OnClientConnected), Event_Everyone_OnClientConnected);
-                EventManager.AddEventListener(nameof(Event_CompetitiveAdjustments_OnArenaSync), Event_CompetitiveAdjustments_OnArenaSync);
+                _eventListener.Subscribe<ClientConnectedToServer>(Event_Server_OnClientConnectedToServer);
+                _eventListener.Subscribe<ClientConnected>(Event_Client_OnClientConnected);
+                _eventListener.Subscribe<LevelSpawned>(Event_Everyone_OnLevelSpawned);
+                _eventListener.Subscribe<PuckSpawned>(Event_Everyone_OnPuckSpawned);
+
+                // If the mod is enabled while a level is already loaded, its goals can be bettered right away.
+                try {
+                    BetterGoalTriggersFunc();
+                }
+                catch (Exception ex) {
+                    Logging.LogError($"Error while applying better goal triggers on enable.\n{ex}", ServerConfig);
+                }
 
                 Logging.Log($"Enabled.", ServerConfig, true);
 
@@ -394,8 +496,7 @@ namespace oomtm450PuckMod_BetterGoalTriggers {
 
                 Logging.Log("Unsubscribing from events.", ServerConfig, true);
 
-                EventManager.RemoveEventListener(nameof(Event_Everyone_OnClientConnected), Event_Everyone_OnClientConnected);
-                EventManager.RemoveEventListener(nameof(Event_CompetitiveAdjustments_OnArenaSync), Event_CompetitiveAdjustments_OnArenaSync);
+                _eventListener.Dispose();
 
                 RevertBetterGoalTriggers();
 

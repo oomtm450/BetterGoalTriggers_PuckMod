@@ -3,7 +3,7 @@
   <PropertyGroup>
     <AssemblyName>oomtm450PuckMod_BetterGoalTriggers</AssemblyName>
     <TargetFramework>net4.8</TargetFramework>
-    <Version>1.2.0</Version>
+    <Version>1.2.1</Version>
     <RootNamespace>oomtm450PuckMod_BetterGoalTriggers</RootNamespace>
   </PropertyGroup>
 
@@ -29,9 +29,6 @@
     </Reference>
     <Reference Include="DOTween">
       <HintPath>G:\SteamLibrary\steamapps\common\Puck\Puck_Data\Managed\DOTween.dll</HintPath>
-    </Reference>
-    <Reference Include="DOTween.Modules">
-      <HintPath>G:\SteamLibrary\steamapps\common\Puck\Puck_Data\Managed\DOTween.Modules.dll</HintPath>
     </Reference>
     <Reference Include="Linework">
       <HintPath>G:\SteamLibrary\steamapps\common\Puck\Puck_Data\Managed\Linework.dll</HintPath>
@@ -64,23 +61,20 @@
     <Reference Include="Puck">
       <HintPath>G:\SteamLibrary\steamapps\common\Puck\Puck_Data\Managed\Puck.dll</HintPath>
     </Reference>
-    <Reference Include="SingularityGroup.HotReload.Runtime">
-      <HintPath>G:\SteamLibrary\steamapps\common\Puck\Puck_Data\Managed\SingularityGroup.HotReload.Runtime.dll</HintPath>
+    <Reference Include="Puck.Bootstrap">
+      <HintPath>G:\SteamLibrary\steamapps\common\Puck\Puck_Data\Managed\Puck.Bootstrap.dll</HintPath>
+    </Reference>
+    <Reference Include="Puck.Core">
+      <HintPath>G:\SteamLibrary\steamapps\common\Puck\Puck_Data\Managed\Puck.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="Puck.SocketIO">
+      <HintPath>G:\SteamLibrary\steamapps\common\Puck\Puck_Data\Managed\Puck.SocketIO.dll</HintPath>
+    </Reference>
+    <Reference Include="Puck.UI">
+      <HintPath>G:\SteamLibrary\steamapps\common\Puck\Puck_Data\Managed\Puck.UI.dll</HintPath>
     </Reference>
     <Reference Include="SingularityGroup.HotReload.Runtime.Public">
       <HintPath>G:\SteamLibrary\steamapps\common\Puck\Puck_Data\Managed\SingularityGroup.HotReload.Runtime.Public.dll</HintPath>
-    </Reference>
-    <Reference Include="SocketIO.Core">
-      <HintPath>G:\SteamLibrary\steamapps\common\Puck\Puck_Data\Managed\SocketIO.Core.dll</HintPath>
-    </Reference>
-    <Reference Include="SocketIO.Serializer.Core">
-      <HintPath>G:\SteamLibrary\steamapps\common\Puck\Puck_Data\Managed\SocketIO.Serializer.Core.dll</HintPath>
-    </Reference>
-    <Reference Include="SocketIO.Serializer.SystemTextJson">
-      <HintPath>G:\SteamLibrary\steamapps\common\Puck\Puck_Data\Managed\SocketIO.Serializer.SystemTextJson.dll</HintPath>
-    </Reference>
-    <Reference Include="SocketIOClient">
-      <HintPath>G:\SteamLibrary\steamapps\common\Puck\Puck_Data\Managed\SocketIOClient.dll</HintPath>
     </Reference>
     <Reference Include="System.ComponentModel.Composition">
       <HintPath>G:\SteamLibrary\steamapps\common\Puck\Puck_Data\Managed\System.ComponentModel.Composition.dll</HintPath>
@@ -93,9 +87,6 @@
     </Reference>
     <Reference Include="Unity.Burst">
       <HintPath>G:\SteamLibrary\steamapps\common\Puck\Puck_Data\Managed\Unity.Burst.dll</HintPath>
-    </Reference>
-    <Reference Include="Unity.Burst.Unsafe">
-      <HintPath>G:\SteamLibrary\steamapps\common\Puck\Puck_Data\Managed\Unity.Burst.Unsafe.dll</HintPath>
     </Reference>
     <Reference Include="Unity.Collections">
       <HintPath>G:\SteamLibrary\steamapps\common\Puck\Puck_Data\Managed\Unity.Collections.dll</HintPath>
@@ -112,66 +103,6 @@
     <Reference Include="Unity.Mathematics">
       <HintPath>G:\SteamLibrary\steamapps\common\Puck\Puck_Data\Managed\Unity.Mathematics.dll</HintPath>
     </Reference>
-    <Reference Include="Unity.MemoryProfiler">
-      <HintPath>G:\SteamLibrary\steamapps\common\Puck\Puck_Data\Managed\Unity.MemoryProfiler.dll</HintPath>
-    </Reference>
-    <Reference Include="Unity.Multiplayer.Center.Common">
-      <HintPath>G:\SteamLibrary\steamapps\common\Puck\Puck_Data\Managed\Unity.Multiplayer.Center.Common.dll</HintPath>
-    </Reference>
-    <Reference Include="Unity.Multiplayer.Tools.Adapters">
-      <HintPath>G:\SteamLibrary\steamapps\common\Puck\Puck_Data\Managed\Unity.Multiplayer.Tools.Adapters.dll</HintPath>
-    </Reference>
-    <Reference Include="Unity.Multiplayer.Tools.Adapters.Ngo1">
-      <HintPath>G:\SteamLibrary\steamapps\common\Puck\Puck_Data\Managed\Unity.Multiplayer.Tools.Adapters.Ngo1.dll</HintPath>
-    </Reference>
-    <Reference Include="Unity.Multiplayer.Tools.Adapters.Ngo1WithUtp2">
-      <HintPath>G:\SteamLibrary\steamapps\common\Puck\Puck_Data\Managed\Unity.Multiplayer.Tools.Adapters.Ngo1WithUtp2.dll</HintPath>
-    </Reference>
-    <Reference Include="Unity.Multiplayer.Tools.Adapters.Utp2">
-      <HintPath>G:\SteamLibrary\steamapps\common\Puck\Puck_Data\Managed\Unity.Multiplayer.Tools.Adapters.Utp2.dll</HintPath>
-    </Reference>
-    <Reference Include="Unity.Multiplayer.Tools.Common">
-      <HintPath>G:\SteamLibrary\steamapps\common\Puck\Puck_Data\Managed\Unity.Multiplayer.Tools.Common.dll</HintPath>
-    </Reference>
-    <Reference Include="Unity.Multiplayer.Tools.Initialization">
-      <HintPath>G:\SteamLibrary\steamapps\common\Puck\Puck_Data\Managed\Unity.Multiplayer.Tools.Initialization.dll</HintPath>
-    </Reference>
-    <Reference Include="Unity.Multiplayer.Tools.MetricEvents">
-      <HintPath>G:\SteamLibrary\steamapps\common\Puck\Puck_Data\Managed\Unity.Multiplayer.Tools.MetricEvents.dll</HintPath>
-    </Reference>
-    <Reference Include="Unity.Multiplayer.Tools.MetricTestData">
-      <HintPath>G:\SteamLibrary\steamapps\common\Puck\Puck_Data\Managed\Unity.Multiplayer.Tools.MetricTestData.dll</HintPath>
-    </Reference>
-    <Reference Include="Unity.Multiplayer.Tools.MetricTypes">
-      <HintPath>G:\SteamLibrary\steamapps\common\Puck\Puck_Data\Managed\Unity.Multiplayer.Tools.MetricTypes.dll</HintPath>
-    </Reference>
-    <Reference Include="Unity.Multiplayer.Tools.NetStats">
-      <HintPath>G:\SteamLibrary\steamapps\common\Puck\Puck_Data\Managed\Unity.Multiplayer.Tools.NetStats.dll</HintPath>
-    </Reference>
-    <Reference Include="Unity.Multiplayer.Tools.NetStatsMonitor.Component">
-      <HintPath>G:\SteamLibrary\steamapps\common\Puck\Puck_Data\Managed\Unity.Multiplayer.Tools.NetStatsMonitor.Component.dll</HintPath>
-    </Reference>
-    <Reference Include="Unity.Multiplayer.Tools.NetStatsMonitor.Configuration">
-      <HintPath>G:\SteamLibrary\steamapps\common\Puck\Puck_Data\Managed\Unity.Multiplayer.Tools.NetStatsMonitor.Configuration.dll</HintPath>
-    </Reference>
-    <Reference Include="Unity.Multiplayer.Tools.NetStatsMonitor.Implementation">
-      <HintPath>G:\SteamLibrary\steamapps\common\Puck\Puck_Data\Managed\Unity.Multiplayer.Tools.NetStatsMonitor.Implementation.dll</HintPath>
-    </Reference>
-    <Reference Include="Unity.Multiplayer.Tools.NetStatsReporting">
-      <HintPath>G:\SteamLibrary\steamapps\common\Puck\Puck_Data\Managed\Unity.Multiplayer.Tools.NetStatsReporting.dll</HintPath>
-    </Reference>
-    <Reference Include="Unity.Multiplayer.Tools.NetVis.Configuration">
-      <HintPath>G:\SteamLibrary\steamapps\common\Puck\Puck_Data\Managed\Unity.Multiplayer.Tools.NetVis.Configuration.dll</HintPath>
-    </Reference>
-    <Reference Include="Unity.Multiplayer.Tools.NetworkProfiler.Runtime">
-      <HintPath>G:\SteamLibrary\steamapps\common\Puck\Puck_Data\Managed\Unity.Multiplayer.Tools.NetworkProfiler.Runtime.dll</HintPath>
-    </Reference>
-    <Reference Include="Unity.Multiplayer.Tools.NetworkSimulator.Runtime">
-      <HintPath>G:\SteamLibrary\steamapps\common\Puck\Puck_Data\Managed\Unity.Multiplayer.Tools.NetworkSimulator.Runtime.dll</HintPath>
-    </Reference>
-    <Reference Include="Unity.Multiplayer.Tools.NetworkSolutionInterface">
-      <HintPath>G:\SteamLibrary\steamapps\common\Puck\Puck_Data\Managed\Unity.Multiplayer.Tools.NetworkSolutionInterface.dll</HintPath>
-    </Reference>
     <Reference Include="Unity.Netcode.Runtime">
       <HintPath>G:\SteamLibrary\steamapps\common\Puck\Puck_Data\Managed\Unity.Netcode.Runtime.dll</HintPath>
     </Reference>
@@ -183,9 +114,6 @@
     </Reference>
     <Reference Include="Unity.Profiling.Core">
       <HintPath>G:\SteamLibrary\steamapps\common\Puck\Puck_Data\Managed\Unity.Profiling.Core.dll</HintPath>
-    </Reference>
-    <Reference Include="Unity.Rendering.LightTransport.Runtime">
-      <HintPath>G:\SteamLibrary\steamapps\common\Puck\Puck_Data\Managed\Unity.Rendering.LightTransport.Runtime.dll</HintPath>
     </Reference>
     <Reference Include="Unity.RenderPipeline.Universal.ShaderLibrary">
       <HintPath>G:\SteamLibrary\steamapps\common\Puck\Puck_Data\Managed\Unity.RenderPipeline.Universal.ShaderLibrary.dll</HintPath>
@@ -346,9 +274,6 @@
     <Reference Include="UnityEngine.ShaderVariantAnalyticsModule">
       <HintPath>G:\SteamLibrary\steamapps\common\Puck\Puck_Data\Managed\UnityEngine.ShaderVariantAnalyticsModule.dll</HintPath>
     </Reference>
-    <Reference Include="UnityEngine.SharedInternalsModule">
-      <HintPath>G:\SteamLibrary\steamapps\common\Puck\Puck_Data\Managed\UnityEngine.SharedInternalsModule.dll</HintPath>
-    </Reference>
     <Reference Include="UnityEngine.SpriteMaskModule">
       <HintPath>G:\SteamLibrary\steamapps\common\Puck\Puck_Data\Managed\UnityEngine.SpriteMaskModule.dll</HintPath>
     </Reference>
@@ -409,9 +334,6 @@
     <Reference Include="UnityEngine.UnityCurlModule">
       <HintPath>G:\SteamLibrary\steamapps\common\Puck\Puck_Data\Managed\UnityEngine.UnityCurlModule.dll</HintPath>
     </Reference>
-    <Reference Include="UnityEngine.UnityTestProtocolModule">
-      <HintPath>G:\SteamLibrary\steamapps\common\Puck\Puck_Data\Managed\UnityEngine.UnityTestProtocolModule.dll</HintPath>
-    </Reference>
     <Reference Include="UnityEngine.UnityWebRequestAssetBundleModule">
       <HintPath>G:\SteamLibrary\steamapps\common\Puck\Puck_Data\Managed\UnityEngine.UnityWebRequestAssetBundleModule.dll</HintPath>
     </Reference>
@@ -438,9 +360,6 @@
     </Reference>
     <Reference Include="UnityEngine.VirtualTexturingModule">
       <HintPath>G:\SteamLibrary\steamapps\common\Puck\Puck_Data\Managed\UnityEngine.VirtualTexturingModule.dll</HintPath>
-    </Reference>
-    <Reference Include="UnityEngine.VRModule">
-      <HintPath>G:\SteamLibrary\steamapps\common\Puck\Puck_Data\Managed\UnityEngine.VRModule.dll</HintPath>
     </Reference>
     <Reference Include="UnityEngine.WindModule">
       <HintPath>G:\SteamLibrary\steamapps\common\Puck\Puck_Data\Managed\UnityEngine.WindModule.dll</HintPath>

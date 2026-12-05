@@ -162,21 +162,6 @@ namespace oomtm450PuckMod_BetterGoalTriggers {
             }
         }
 
-        /// <summary>
-        /// Method that reverts and reapplies the better goal triggers.
-        /// Replaces the old Event_CompetitiveAdjustments_OnArenaSync event, since the game's events are now typed.
-        /// To be called by other mods (directly or with reflection) after they have changed the goals or their triggers.
-        /// </summary>
-        public static void RefreshGoalTriggers() {
-            try {
-                RevertBetterGoalTriggers();
-                BetterGoalTriggersFunc();
-            }
-            catch (Exception ex) {
-                Logging.LogError($"Error in {nameof(RefreshGoalTriggers)}.\n{ex}", ServerConfig);
-            }
-        }
-
         private static void BetterGoalTriggersFunc() {
             // Forget the goals that were destroyed with their level.
             _betteredGoals.RemoveAll(x => x.Goal == null || x.GoalTrigger == null);
@@ -372,6 +357,21 @@ namespace oomtm450PuckMod_BetterGoalTriggers {
             }
         }
 
+        /// <summary>
+        /// Method called when the CompetitiveAdjustments mod has synced the arena.
+        /// Used to reapply the better goal triggers to the adjusted goals.
+        /// </summary>
+        /// <param name="message">Dictionary of string and object, content of the event.</param>
+        private static void Event_CompetitiveAdjustments_OnArenaSync(Dictionary<string, object> message) {
+            try {
+                RevertBetterGoalTriggers();
+                BetterGoalTriggersFunc();
+            }
+            catch (Exception ex) {
+                Logging.LogError($"Error in {nameof(Event_CompetitiveAdjustments_OnArenaSync)}.\n{ex}", ServerConfig);
+            }
+        }
+
         /*/// <summary>
         /// Class that patches the Client_SendChatMessage event from ChatManager.
         /// </summary>
@@ -466,6 +466,7 @@ namespace oomtm450PuckMod_BetterGoalTriggers {
                 _eventListener.Subscribe<ClientConnected>(Event_Client_OnClientConnected);
                 _eventListener.Subscribe<LevelSpawned>(Event_Everyone_OnLevelSpawned);
                 _eventListener.Subscribe<PuckSpawned>(Event_Everyone_OnPuckSpawned);
+                ModEvents.AddEventListener(nameof(Event_CompetitiveAdjustments_OnArenaSync), Event_CompetitiveAdjustments_OnArenaSync);
 
                 // If the mod is enabled while a level is already loaded, its goals can be bettered right away.
                 try {
@@ -496,6 +497,7 @@ namespace oomtm450PuckMod_BetterGoalTriggers {
                 Logging.Log("Unsubscribing from events.", ServerConfig, true);
 
                 _eventListener.Dispose();
+                ModEvents.RemoveEventListener(nameof(Event_CompetitiveAdjustments_OnArenaSync), Event_CompetitiveAdjustments_OnArenaSync);
 
                 RevertBetterGoalTriggers();
 

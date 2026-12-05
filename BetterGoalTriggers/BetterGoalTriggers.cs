@@ -2,7 +2,6 @@
 using oomtm450PuckMod_BetterGoalTriggers.SystemFunc;
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using UnityEngine;
 
 namespace oomtm450PuckMod_BetterGoalTriggers {
@@ -14,7 +13,7 @@ namespace oomtm450PuckMod_BetterGoalTriggers {
         /// <summary>
         /// Const string, version of the mod.
         /// </summary>
-        private const string MOD_VERSION = "1.2.0";
+        private const string MOD_VERSION = "1.2.1";
 
         private const float BASE_GAME_GOAL_TRIGGER_X_SCALE = 1.08f;
         private const float BASE_GAME_GOAL_TRIGGER_Y_SCALE = 1.08f;
